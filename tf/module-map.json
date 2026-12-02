@@ -1,0 +1,7 @@
+{
+  "avm-res-network-publicipaddress": {
+    "path": "tf/res/network/publicipaddress",
+    "repository": "Azure/terraform-azurerm-avm-res-network-publicipaddress",
+    "registryAddress": "Azure/avm-res-network-publicipaddress/azurerm"
+  }
+}

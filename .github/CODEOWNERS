@@ -1,0 +1,4 @@
+* @Azure/azure-verified-modules-tooling-contributors
+
+/tf/ @Azure/azure-verified-modules-engineering-owners @Azure/azure-verified-modules-module-owners
+/tf/module-map.json @Azure/azure-verified-modules-engineering-owners
