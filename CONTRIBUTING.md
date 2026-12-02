@@ -25,8 +25,10 @@ module roots:
 | Pattern | `tf/ptn/<module>` |
 | Utility | `tf/utl/<module>` |
 
-Keep a module's publishing identity in `tf/module-map.json`. Publishing repositories
-are endpoints for released content and are not the primary location for development.
+Keep a module's publishing identity in its root `metadata.json`; the module path is the
+directory containing that file. Set the Registry provider explicitly in
+`registryAddress`. Publishing repositories are endpoints for released content and are
+not the primary location for development.
 
 Changes to a module release must add the new version and nonempty notes to the top of
 that module's `CHANGELOG.md`. Do not alter a previously published release entry.

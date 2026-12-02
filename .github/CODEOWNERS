@@ -1,4 +1,8 @@
-* @Azure/azure-verified-modules-tooling-contributors
-
-/tf/ @Azure/azure-verified-modules-engineering-owners @Azure/azure-verified-modules-module-owners
-/tf/module-map.json @Azure/azure-verified-modules-engineering-owners
+/.github/ @Azure/azure-verified-modules-tooling-contributors
+/tf/repository-files/ @Azure/azure-verified-modules-tooling-contributors
+/CODE_OF_CONDUCT.md @Azure/azure-verified-modules-tooling-contributors
+/CONTRIBUTING.md @Azure/azure-verified-modules-tooling-contributors
+/LICENSE @Azure/azure-verified-modules-tooling-contributors
+/README.md @Azure/azure-verified-modules-tooling-contributors
+/SECURITY.md @Azure/azure-verified-modules-tooling-contributors
+/SUPPORT.md @Azure/azure-verified-modules-tooling-contributors
