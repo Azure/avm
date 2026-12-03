@@ -30,8 +30,35 @@ directory containing that file. Set the Registry provider explicitly in
 `registryAddress`. Publishing repositories are endpoints for released content and are
 not the primary location for development.
 
-Changes to a module release must add the new version and nonempty notes to the top of
-that module's `CHANGELOG.md`. Do not alter a previously published release entry.
-
 Run the checks required by the module and the current AVM authoring tooling before
 opening a pull request.
+
+## Pull request release labels
+
+Releases are created only by a manually triggered workflow running from `main`. Merge
+alone does not release a module.
+
+1. A pull request that changes one or more Terraform modules must have exactly one
+   `major`, `minor`, or `patch` label.
+1. Do not use a `no-release` label for a module pull request.
+1. A pull request that changes no module must have no `major`, `minor`, `patch`, or
+   `no-release` label.
+1. A module does not need a `version.json`, `CHANGELOG.md`, or source-controlled
+   `.release-notes` file to request a release.
+
+Put any optional additional release notes in the final `# Additional Release Notes`
+section of the pull request body. That section is copied into the release; do not add
+separate release-note files to the repository.
+
+## Pull request checks and test credentials
+
+Monorepo PR checks select every changed module and preserve the standalone Terraform
+module validation, lint, unit, integration, and optional end-to-end test behavior.
+Initialization failures must fail the stable aggregate check named
+`Terraform monorepo PR check`.
+
+Azure test jobs use a protected environment scoped to the individual module and
+OpenID Connect federation. The reusable workflow receives the environment name from
+trusted Tools configuration; this repository does not contain credentials or a
+repository-wide environment fallback. Environment bindings and the aggregate required
+check are applied later, after the reusable workflows are available and reviewed.
