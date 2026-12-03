@@ -1,0 +1,68 @@
+---
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 10
+    groups:
+      actions-minor-patch:
+        update-types:
+          - minor
+          - patch
+    labels: []
+    commit-message:
+      prefix: ci
+      include: scope
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: Azure/azure-verified-modules-tools
+      - dependency-name: Azure/azure-verified-modules-tools/*
+
+  - package-ecosystem: terraform
+    directories:
+      - /tf/res/**
+      - /tf/ptn/**
+      - /tf/utl/**
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    groups:
+      terraform:
+        patterns:
+          - "*"
+    labels: []
+    commit-message:
+      prefix: chore
+      include: scope
+    ignore:
+      - dependency-name: hashicorp/azurerm
+        versions:
+          - ">=5.0.0"
+
+  - package-ecosystem: devcontainers
+    directories:
+      - /.devcontainer/**
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    groups:
+      devcontainers:
+        patterns:
+          - "*"
+    labels: []
+    commit-message:
+      prefix: chore
+      include: scope
