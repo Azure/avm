@@ -1,4 +1,7 @@
-# Azure Verified Modules
+> [!WARNING]
+> This repository is work in progress / experimental. Do not use while this message is shown.
+
+# Azure Verified Modules (AVM)
 
 This repository is the development source for Terraform Azure Verified Modules (AVM).
 
