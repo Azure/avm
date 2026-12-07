@@ -25,12 +25,18 @@ on:
       - reopened
       - synchronize
       - edited
+      - labeled
+      - unlabeled
 
 permissions: {}
 
 jobs:
   initialize:
     name: "Initialize module checks"
+    if: >-
+      !contains(fromJSON('["labeled","unlabeled"]'), github.event.action) ||
+      (github.event.pull_request.head.repo.id != github.event.pull_request.base.repo.id &&
+      contains(fromJSON('["major","minor","patch","no-release"]'), github.event.label.name))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -45,9 +51,9 @@ jobs:
     steps:
       - name: "Prepare module checks"
         id: initialize
-        uses: Azure/azure-verified-modules-tools/.github/actions/terraform-pr-check-initializer@28bf863c1d6920c04a938e2f4f6b1e5485a86326
+        uses: Azure/azure-verified-modules-tools/.github/actions/terraform-pr-check-initializer@5e39a5d644b7d12f1aa6c0d3641869bbf08a09ab
         with:
-          tools-ref: 28bf863c1d6920c04a938e2f4f6b1e5485a86326
+          tools-ref: 5e39a5d644b7d12f1aa6c0d3641869bbf08a09ab
           modulePaths: ${{ inputs.modulePaths || '' }}
           authoringSource: ${{ inputs.authoringSource || 'gallery' }}
           authoringRef: ${{ inputs.authoringRef || '' }}
@@ -60,13 +66,12 @@ jobs:
       contents: read
       id-token: write
       issues: read
-      pull-requests: write
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.initialize.outputs.moduleMatrix) }}
-    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-module.yml@28bf863c1d6920c04a938e2f4f6b1e5485a86326
+    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-monorepo-module.yml@5e39a5d644b7d12f1aa6c0d3641869bbf08a09ab
     with:
-      toolsRef: 28bf863c1d6920c04a938e2f4f6b1e5485a86326
+      toolsRef: 5e39a5d644b7d12f1aa6c0d3641869bbf08a09ab
       authoringArtifact: ${{ needs.initialize.outputs.authoringArtifact }}
       moduleId: ${{ matrix.moduleId }}
       modulePath: ${{ matrix.modulePath }}
@@ -83,13 +88,12 @@ jobs:
       contents: read
       id-token: write
       issues: read
-      pull-requests: write
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.initialize.outputs.moduleMatrix) }}
-    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-module.yml@28bf863c1d6920c04a938e2f4f6b1e5485a86326
+    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-monorepo-module.yml@5e39a5d644b7d12f1aa6c0d3641869bbf08a09ab
     with:
-      toolsRef: 28bf863c1d6920c04a938e2f4f6b1e5485a86326
+      toolsRef: 5e39a5d644b7d12f1aa6c0d3641869bbf08a09ab
       authoringArtifact: ${{ needs.initialize.outputs.authoringArtifact }}
       moduleId: ${{ matrix.moduleId }}
       modulePath: ${{ matrix.modulePath }}
@@ -98,15 +102,15 @@ jobs:
       approvedModuleSha: ${{ needs.initialize.outputs.targetCommit }}
 
   module-gate:
-    name: "Report check status"
-    if: always()
+    name: ${{ needs.initialize.result == 'skipped' && 'Ignore unrelated label change' || 'Report check status' }}
+    if: always() && needs.initialize.result != 'skipped'
     needs: [initialize, check, check-fork]
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
     steps:
       - name: "Evaluate and report check status"
-        uses: Azure/azure-verified-modules-tools/.github/actions/report-check-status@28bf863c1d6920c04a938e2f4f6b1e5485a86326
+        uses: Azure/azure-verified-modules-tools/.github/actions/report-check-status@5e39a5d644b7d12f1aa6c0d3641869bbf08a09ab
         with:
           ecosystem: terraform
           results: ${{ toJSON(needs) }}
