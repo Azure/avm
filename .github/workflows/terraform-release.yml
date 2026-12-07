@@ -1,0 +1,37 @@
+name: Terraform release
+
+on:
+  workflow_dispatch:
+    inputs:
+      modulePath:
+        type: string
+        description: Exact Terraform module path (blank selects all modules).
+      targetCommit:
+        type: string
+        description: Full lowercase target SHA on Azure/avm main (blank selects current main).
+      repairTag:
+        type: string
+        description: Exact annotated module tag whose missing GitHub Release should be repaired.
+      initializeOnly:
+        type: boolean
+        description: Preview the release plan without creating tags or releases.
+        default: false
+
+permissions: {}
+
+jobs:
+  release:
+    name: Release
+    if: github.repository == 'Azure/avm' && github.ref == 'refs/heads/main'
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-release.yml@fec9e5513222545c5d83b1d797a94c32dcd67673
+    with:
+      authoringSource: gallery
+      authoringRef: '1.8.0'
+      modulePath: ${{ inputs.modulePath }}
+      targetCommit: ${{ inputs.targetCommit }}
+      repairTag: ${{ inputs.repairTag }}
+      initializeOnly: ${{ inputs.initializeOnly }}
