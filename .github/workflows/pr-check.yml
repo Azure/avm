@@ -25,8 +25,6 @@ on:
       - reopened
       - synchronize
       - edited
-      - labeled
-      - unlabeled
 
 permissions: {}
 
@@ -41,13 +39,18 @@ jobs:
       hasModules: ${{ steps.initialize.outputs.hasModules }}
       moduleMatrix: ${{ steps.initialize.outputs.moduleMatrix }}
       targetCommit: ${{ steps.initialize.outputs.targetCommit }}
+      authoringArtifact: ${{ steps.initialize.outputs.authoringArtifact }}
+      requiredRequested: ${{ steps.initialize.outputs.requiredRequested }}
+      optionalRequested: ${{ steps.initialize.outputs.optionalRequested }}
     steps:
       - name: "Prepare module checks"
         id: initialize
-        uses: Azure/azure-verified-modules-tools/.github/actions/terraform-pr-check-initializer@af5903e067da76f4ac57aa72c7e5f88d47901d7b
+        uses: Azure/azure-verified-modules-tools/.github/actions/terraform-pr-check-initializer@28bf863c1d6920c04a938e2f4f6b1e5485a86326
         with:
-          tools-ref: af5903e067da76f4ac57aa72c7e5f88d47901d7b
+          tools-ref: 28bf863c1d6920c04a938e2f4f6b1e5485a86326
           modulePaths: ${{ inputs.modulePaths || '' }}
+          authoringSource: ${{ inputs.authoringSource || 'gallery' }}
+          authoringRef: ${{ inputs.authoringRef || '' }}
 
   check:
     name: "Module checks: ${{ matrix.modulePath }}"
@@ -55,18 +58,16 @@ jobs:
     if: needs.initialize.outputs.hasModules == 'true' && !(github.event_name == 'workflow_dispatch' && github.event.repository.fork)
     permissions:
       contents: read
-      actions: read
       id-token: write
       issues: read
       pull-requests: write
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.initialize.outputs.moduleMatrix) }}
-    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-module.yml@af5903e067da76f4ac57aa72c7e5f88d47901d7b
+    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-module.yml@28bf863c1d6920c04a938e2f4f6b1e5485a86326
     with:
-      toolsRef: af5903e067da76f4ac57aa72c7e5f88d47901d7b
-      authoringSource: ${{ inputs.authoringSource || 'gallery' }}
-      authoringRef: ${{ inputs.authoringRef || '' }}
+      toolsRef: 28bf863c1d6920c04a938e2f4f6b1e5485a86326
+      authoringArtifact: ${{ needs.initialize.outputs.authoringArtifact }}
       moduleId: ${{ matrix.moduleId }}
       modulePath: ${{ matrix.modulePath }}
       moduleType: ${{ matrix.moduleType }}
@@ -80,18 +81,16 @@ jobs:
     if: needs.initialize.outputs.hasModules == 'true' && github.event_name == 'workflow_dispatch' && github.event.repository.fork
     permissions:
       contents: read
-      actions: read
       id-token: write
       issues: read
       pull-requests: write
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.initialize.outputs.moduleMatrix) }}
-    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-module.yml@af5903e067da76f4ac57aa72c7e5f88d47901d7b
+    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-module.yml@28bf863c1d6920c04a938e2f4f6b1e5485a86326
     with:
-      toolsRef: af5903e067da76f4ac57aa72c7e5f88d47901d7b
-      authoringSource: ${{ inputs.authoringSource || 'gallery' }}
-      authoringRef: ${{ inputs.authoringRef || '' }}
+      toolsRef: 28bf863c1d6920c04a938e2f4f6b1e5485a86326
+      authoringArtifact: ${{ needs.initialize.outputs.authoringArtifact }}
       moduleId: ${{ matrix.moduleId }}
       modulePath: ${{ matrix.modulePath }}
       moduleType: ${{ matrix.moduleType }}
@@ -107,7 +106,7 @@ jobs:
       pull-requests: write
     steps:
       - name: "Evaluate and report check status"
-        uses: Azure/azure-verified-modules-tools/.github/actions/report-check-status@af5903e067da76f4ac57aa72c7e5f88d47901d7b
+        uses: Azure/azure-verified-modules-tools/.github/actions/report-check-status@28bf863c1d6920c04a938e2f4f6b1e5485a86326
         with:
           ecosystem: terraform
           results: ${{ toJSON(needs) }}
