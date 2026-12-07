@@ -1,0 +1,73 @@
+name: ".Module - Release"
+
+on:
+  workflow_dispatch:
+    inputs:
+      authoringSource:
+        type: choice
+        description: "Where to obtain the Avm.Authoring PowerShell module."
+        required: true
+        default: gallery
+        options:
+          - gallery
+          - repo
+      authoringRef:
+        type: string
+        description: "Avm.Authoring reference: authoringSource=gallery uses a package version (blank = latest); authoringSource=repo uses a tools SHA, tag or branch (blank = latest stable tag)."
+        required: false
+      targetCommit:
+        type: string
+        description: "Full lowercase target SHA on Azure/avm main (blank selects current main)."
+        required: false
+      modulePath:
+        type: string
+        description: "Exact Terraform module path (blank selects all modules)."
+        required: false
+      repairTag:
+        type: string
+        description: "Exact annotated module tag whose missing GitHub Release should be repaired."
+        required: false
+      initializeOnly:
+        type: boolean
+        description: "Preview the release plan without creating tags or releases."
+        default: false
+
+permissions: {}
+
+jobs:
+  initialize:
+    name: "Select pending module releases"
+    if: github.repository == 'Azure/avm' && github.ref == 'refs/heads/main'
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-release.yml@af5903e067da76f4ac57aa72c7e5f88d47901d7b
+    with:
+      initializeOnly: true
+      requirePublishApproval: ${{ !inputs.initializeOnly }}
+      authoringSource: ${{ inputs.authoringSource || 'gallery' }}
+      authoringRef: ${{ inputs.authoringRef || '' }}
+      targetCommit: ${{ inputs.targetCommit || '' }}
+      modulePath: ${{ inputs.modulePath || '' }}
+      repairTag: ${{ inputs.repairTag || '' }}
+
+  release:
+    name: "${{ matrix.modulePath }}"
+    needs: initialize
+    if: needs.initialize.outputs.hasModules == 'true' && !inputs.initializeOnly
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.initialize.outputs.moduleMatrix) }}
+    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-module-runtime-release.yml@af5903e067da76f4ac57aa72c7e5f88d47901d7b
+    with:
+      modulePath: ${{ matrix.modulePath }}
+      expectedTag: ${{ matrix.expectedTag }}
+      expectedProposalId: ${{ matrix.proposalId }}
+      targetCommit: ${{ needs.initialize.outputs.targetCommit }}
+      authoringArtifact: ${{ needs.initialize.outputs.authoringArtifact }}
+      repair: ${{ inputs.repairTag != '' }}
