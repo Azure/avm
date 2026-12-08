@@ -1,0 +1,22 @@
+name: ".Module - PR Check Label Rerun"
+
+on:
+  workflow_run:
+    workflows:
+      - ".Module - PR Check Label Observer"
+    types:
+      - completed
+
+permissions: {}
+
+jobs:
+  rerun-pr-check:
+    permissions:
+      actions: write
+      contents: read
+      issues: read
+      pull-requests: read
+    uses: Azure/azure-verified-modules-tools/.github/workflows/pr-check-label-rerun.yml@62d4468fd1cc168741ad32c5e399977130a0574b
+    with:
+      tools-ref: 62d4468fd1cc168741ad32c5e399977130a0574b
+      observer-workflow-path: ".github/workflows/pr-check-label-observer.yml"

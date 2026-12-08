@@ -1,0 +1,116 @@
+name: ".Module - PR Check"
+
+on:
+  workflow_dispatch:
+    inputs:
+      modulePaths:
+        type: string
+        description: "Module path or comma-separated module paths"
+        required: true
+      authoringSource:
+        type: choice
+        description: "Where to obtain the Avm.Authoring PowerShell module."
+        required: true
+        default: gallery
+        options:
+          - gallery
+          - repo
+      authoringRef:
+        type: string
+        description: "Avm.Authoring reference: authoringSource=gallery uses a package version (blank = latest); authoringSource=repo uses a tools SHA, tag or branch (blank = latest stable tag)."
+        required: false
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - edited
+      - labeled
+      - unlabeled
+
+permissions: {}
+
+jobs:
+  initialize:
+    name: "Initialize module checks"
+    if: >-
+      !contains(fromJSON('["labeled","unlabeled"]'), github.event.action) ||
+      (github.event.pull_request.head.repo.id != github.event.pull_request.base.repo.id &&
+      contains(fromJSON('["major","minor","patch","no-release"]'), github.event.label.name))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      hasModules: ${{ steps.initialize.outputs.hasModules }}
+      moduleMatrix: ${{ steps.initialize.outputs.moduleMatrix }}
+      targetCommit: ${{ steps.initialize.outputs.targetCommit }}
+      authoringArtifact: ${{ steps.initialize.outputs.authoringArtifact }}
+      requiredRequested: ${{ steps.initialize.outputs.requiredRequested }}
+      optionalRequested: ${{ steps.initialize.outputs.optionalRequested }}
+    steps:
+      - name: "Prepare module checks"
+        id: initialize
+        uses: Azure/azure-verified-modules-tools/.github/actions/terraform-pr-check-initializer@62d4468fd1cc168741ad32c5e399977130a0574b
+        with:
+          tools-ref: 62d4468fd1cc168741ad32c5e399977130a0574b
+          modulePaths: ${{ inputs.modulePaths || '' }}
+          authoringSource: ${{ inputs.authoringSource || 'gallery' }}
+          authoringRef: ${{ inputs.authoringRef || '' }}
+
+  check:
+    name: "Module checks: ${{ matrix.modulePath }}"
+    needs: initialize
+    if: needs.initialize.outputs.hasModules == 'true' && !(github.event_name == 'workflow_dispatch' && github.event.repository.fork)
+    permissions:
+      contents: read
+      id-token: write
+      issues: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.initialize.outputs.moduleMatrix) }}
+    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-monorepo-module.yml@62d4468fd1cc168741ad32c5e399977130a0574b
+    with:
+      toolsRef: 62d4468fd1cc168741ad32c5e399977130a0574b
+      authoringArtifact: ${{ needs.initialize.outputs.authoringArtifact }}
+      moduleId: ${{ matrix.moduleId }}
+      modulePath: ${{ matrix.modulePath }}
+      moduleType: ${{ matrix.moduleType }}
+      environmentName: ${{ matrix.environmentName }}
+      approvedModuleSha: ${{ needs.initialize.outputs.targetCommit }}
+    secrets: inherit
+
+  check-fork:
+    name: "Fork module checks: ${{ matrix.modulePath }}"
+    needs: initialize
+    if: needs.initialize.outputs.hasModules == 'true' && github.event_name == 'workflow_dispatch' && github.event.repository.fork
+    permissions:
+      contents: read
+      id-token: write
+      issues: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.initialize.outputs.moduleMatrix) }}
+    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-monorepo-module.yml@62d4468fd1cc168741ad32c5e399977130a0574b
+    with:
+      toolsRef: 62d4468fd1cc168741ad32c5e399977130a0574b
+      authoringArtifact: ${{ needs.initialize.outputs.authoringArtifact }}
+      moduleId: ${{ matrix.moduleId }}
+      modulePath: ${{ matrix.modulePath }}
+      moduleType: ${{ matrix.moduleType }}
+      environmentName: ${{ matrix.environmentName }}
+      approvedModuleSha: ${{ needs.initialize.outputs.targetCommit }}
+
+  module-gate:
+    name: ${{ needs.initialize.result == 'skipped' && 'Ignore unrelated label change' || 'Report check status' }}
+    if: always() && needs.initialize.result != 'skipped'
+    needs: [initialize, check, check-fork]
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: "Evaluate and report check status"
+        uses: Azure/azure-verified-modules-tools/.github/actions/report-check-status@62d4468fd1cc168741ad32c5e399977130a0574b
+        with:
+          ecosystem: terraform
+          results: ${{ toJSON(needs) }}
