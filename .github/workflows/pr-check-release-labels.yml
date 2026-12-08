@@ -1,0 +1,21 @@
+name: ".Module - Release Labels"
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - edited
+      - labeled
+      - unlabeled
+
+permissions: {}
+
+jobs:
+  release-labels:
+    name: "Release labels"
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-pr-release-labels.yml@b7b9222653b2f1c0f7746bd4e3ff83b2d8cd49fa
