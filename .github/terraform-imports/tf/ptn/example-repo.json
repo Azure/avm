@@ -1,0 +1,26 @@
+{
+  "tf/ptn/example-repo/0.1.0": {
+    "SourceObjectId": "f02f86d6374beca5ccddb9b8fd40ccd80de90971",
+    "SourceCommit": "f3a8e3006b6a12db729a1ff96ae75662d9a9685a",
+    "LegacyRef": "v0.1.0",
+    "LegacyCommit": "0f6f2b64b52381f2b773bebedee3fc5139119379"
+  },
+  "tf/ptn/example-repo/0.1.1": {
+    "SourceObjectId": "025d1a50d4d9c33af68eee9d3f02913bcf748916",
+    "SourceCommit": "2a2e0b82034e1cf87f85f7d18b5452c7e1761648",
+    "LegacyRef": "v0.1.1",
+    "LegacyCommit": "f28f283ef37255ed9089d247cf123c663cf0df33"
+  },
+  "tf/ptn/example-repo/0.1.2": {
+    "SourceObjectId": "b6e96e0d5bdfa297784bc65ab95503eb9416b555",
+    "SourceCommit": "e7986b70e3c1721731559c1fe0cea74847447ce3",
+    "LegacyRef": "v0.1.2",
+    "LegacyCommit": "ff36c00ae1e27d4a59d9ac99d304e154c5d22b46"
+  },
+  "tf/ptn/example-repo/0.1.3": {
+    "SourceObjectId": "961d211d6bf2b9b45da8909732887eeed8e55b43",
+    "SourceCommit": "78b96840b57dd606ab69b0ea95b1fad1b35a43be",
+    "LegacyRef": "v0.1.3",
+    "LegacyCommit": "4600986e10ffc31b99a49548f11292dae167f600"
+  }
+}
