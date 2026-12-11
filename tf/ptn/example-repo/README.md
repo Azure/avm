@@ -4,6 +4,8 @@
 
 This repository serves as a test sandbox for the Azure Verified Modules (AVM) team to exercise the module tooling, governance checks, etc.
 
+[Release notes](https://github.com/Azure/avm/releases?q=%22tf%2Fptn%2Fexample-repo%2F%22)
+
 > [!WARNING]
 > **For internal AVM use only.** This module is maintained by the Azure Verified Modules (AVM) team purely as a canary repo for testing governance updates. It does **not** implement any production-ready functionality and is **not** intended for consumption by end users.
 >
