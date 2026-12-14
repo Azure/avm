@@ -60,7 +60,7 @@ Type: `string`
 
 ### <a name="input_name"></a> [name](#input\_name)
 
-Description: The name of this resource.
+Description: The name of the virtual network created by this module.
 
 Type: `string`
 
