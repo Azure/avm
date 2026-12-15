@@ -12,7 +12,7 @@ permissions: {}
 jobs:
   pre-commit:
     name: Apply pre-commit fixes
-    if: startsWith(github.head_ref, 'dependabot/') && github.event.pull_request.user.login == 'dependabot[bot]'
+    if: startsWith(github.head_ref, 'dependabot/') && github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -35,12 +35,13 @@ jobs:
           # Same module-root selection as the PR check initializer.
           $component = '[a-z0-9]+(?:-[a-z0-9]+)*'
           $rootPattern = "^(tf/(?:res/$component/$component|(?:ptn|utl)/$component))(?:/|$)"
+          $changed = @(git diff --no-renames --name-only -z $mergeBase HEAD)
+          if ($LASTEXITCODE -ne 0) { throw 'The pull request change set could not be read.' }
           $paths = @(
-            git diff --no-renames --name-only $mergeBase HEAD |
+            $changed | ForEach-Object { $_ -split "`0" } |
               ForEach-Object { if ($_ -cmatch $rootPattern) { $Matches[1] } } |
               Sort-Object -Unique
           )
-          if ($LASTEXITCODE -ne 0) { throw 'The pull request change set could not be read.' }
           Write-Output "Terraform modules: $($paths -join ', ')"
           "paths=$($paths -join ',')" >> $env:GITHUB_OUTPUT
 
@@ -96,18 +97,29 @@ jobs:
           }
 
       - name: Commit and push pre-commit fixes
-        if: ${{ !cancelled() && steps.modules.outputs.paths != '' }}
+        if: steps.modules.outputs.paths != ''
         shell: pwsh
+        env:
+          MODULE_PATHS: ${{ steps.modules.outputs.paths }}
         run: |
-          if (-not (git status --porcelain)) {
+          $ErrorActionPreference = 'Stop'
+          $roots = @($env:MODULE_PATHS -split ',')
+          $changes = @(git status --porcelain --no-renames --untracked-files=all -z | ForEach-Object { $_ -split "`0" } | Where-Object { $_ })
+          if (-not $changes.Count) {
             Write-Output 'No pre-commit changes to push.'
             exit 0
           }
+          $outside = @($changes | Where-Object {
+            $path = $_.Substring(3)
+            -not @($roots | Where-Object { $path.StartsWith("$_/", [StringComparison]::Ordinal) }).Count
+          })
+          if ($outside.Count) { throw "Pre-commit changed files outside the selected modules: $($outside -join ', ')" }
 
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add .
+          git add -- @roots
           git commit -m 'chore(deps): apply pre-commit fixes'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git push
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # GITHUB_TOKEN pushes queue the pull request workflows for maintainer approval.
