@@ -1,0 +1,114 @@
+name: .Platform - Dependabot Pre-Commit
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+
+permissions: {}
+
+jobs:
+  pre-commit:
+    name: Apply pre-commit fixes
+    if: startsWith(github.head_ref, 'dependabot/') && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout pull request branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Select changed Terraform modules
+        id: modules
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $mergeBase = git merge-base $env:BASE_SHA HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'The pull request merge base could not be read.' }
+          # Same module-root selection as the PR check initializer.
+          $component = '[a-z0-9]+(?:-[a-z0-9]+)*'
+          $rootPattern = "^(tf/(?:res/$component/$component|(?:ptn|utl)/$component))(?:/|$)"
+          $paths = @(
+            git diff --no-renames --name-only $mergeBase HEAD |
+              ForEach-Object { if ($_ -cmatch $rootPattern) { $Matches[1] } } |
+              Sort-Object -Unique
+          )
+          if ($LASTEXITCODE -ne 0) { throw 'The pull request change set could not be read.' }
+          Write-Output "Terraform modules: $($paths -join ', ')"
+          "paths=$($paths -join ',')" >> $env:GITHUB_OUTPUT
+
+      - name: Install Avm.Authoring
+        if: steps.modules.outputs.paths != ''
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not @(Get-Module -ListAvailable -Name 'Microsoft.PowerShell.PSResourceGet' |
+              Where-Object { $_.Version -ge [version]'1.2.0' }).Count) {
+            Install-Module -Name 'Microsoft.PowerShell.PSResourceGet' `
+              -MinimumVersion 1.2.0 `
+              -Repository PSGallery `
+              -Scope CurrentUser `
+              -Force `
+              -AllowClobber `
+              -ErrorAction Stop
+          }
+          Import-Module 'Microsoft.PowerShell.PSResourceGet' -MinimumVersion 1.2.0 -ErrorAction Stop
+
+          $marUri = 'https://mcr.microsoft.com'
+          $hasMar = @(Get-PSResourceRepository -ErrorAction Stop | Where-Object {
+            ([string]$_.Uri).TrimEnd('/') -ieq $marUri
+          }).Count -gt 0
+          if (-not $hasMar) {
+            Register-PSResourceRepository -Name MAR `
+              -Uri "$marUri/" `
+              -ApiVersion ContainerRegistry `
+              -Trusted `
+              -ErrorAction Stop
+          }
+
+          Install-PSResource -Name avm.authoring `
+            -Repository MAR `
+            -Scope CurrentUser `
+            -TrustRepository `
+            -ErrorAction Stop
+          Import-Module Avm.Authoring -ErrorAction Stop
+          avm version
+
+      - name: Run pre-commit
+        if: steps.modules.outputs.paths != ''
+        shell: pwsh
+        env:
+          AVM_HOME: ${{ runner.temp }}/avm-home
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODULE_PATHS: ${{ steps.modules.outputs.paths }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module Avm.Authoring -ErrorAction Stop
+          foreach ($path in $env:MODULE_PATHS -split ',') {
+            avm pre-commit -Path $path -SkipModuleVersionCheck
+          }
+
+      - name: Commit and push pre-commit fixes
+        if: ${{ !cancelled() && steps.modules.outputs.paths != '' }}
+        shell: pwsh
+        run: |
+          if (-not (git status --porcelain)) {
+            Write-Output 'No pre-commit changes to push.'
+            exit 0
+          }
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -m 'chore(deps): apply pre-commit fixes'
+          git push
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # GITHUB_TOKEN pushes queue the pull request workflows for maintainer approval.
+          Write-Output "::notice::Pushed pre-commit fixes. Approve the pending workflow runs on the pull request to check $(git rev-parse HEAD)."
