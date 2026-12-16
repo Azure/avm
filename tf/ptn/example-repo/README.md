@@ -248,7 +248,7 @@ The following outputs are exported:
 
 ### <a name="output_name"></a> [name](#output\_name)
 
-Description: Resource name.
+Description: The name of the virtual network managed by this module.
 
 ### <a name="output_requested_address_space"></a> [requested\_address\_space](#output\_requested\_address\_space)
 
@@ -256,7 +256,7 @@ Description: The virtual network address space requested by the caller. This val
 
 ### <a name="output_resource_id"></a> [resource\_id](#output\_resource\_id)
 
-Description: Resource ID.
+Description: The resource ID of the virtual network managed by this module.
 
 ## Modules
 
