@@ -32,7 +32,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-release.yml@d1c8fb58420fa5b6a872077859569689aa555d6c
+    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-release.yml@25ad345fb020c192c05bf159654102d93b7a57d2
     with:
       initializeOnly: true
       authoringSource: ${{ inputs.authoringSource || 'gallery' }}
@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.initialize.outputs.moduleMatrix) }}
-    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-module-runtime-release.yml@d1c8fb58420fa5b6a872077859569689aa555d6c
+    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-module-runtime-release.yml@25ad345fb020c192c05bf159654102d93b7a57d2
     with:
       modulePath: ${{ matrix.modulePath }}
       expectedTag: ${{ matrix.expectedTag }}
