@@ -1,7 +1,7 @@
 name: AVM - Module Issue ➕🐛🔒
 description: Want to request a new Module feature or report a bug? Let us know!
 title: "[AVM Module Issue]: "
-labels: ["Needs: Triage :mag:", "Language: Terraform :globe_with_meridians:"]
+labels: ["Type: AVM :a: :v: :m:", "Needs: Triage :mag:"]
 projects: ["Azure/566"]
 body:
   - type: markdown
@@ -14,7 +14,7 @@ body:
     id: existing-checks
     attributes:
       label: Check for previous/existing GitHub issues
-      description: By submitting this issue, you confirm that you have searched for previous/existing GitHub issues to avoid creating a duplicate.
+      description: By submitting this issue, you confirm that you have [searched for previous/existing GitHub issues](https://github.com/Azure/avm/issues) to avoid creating a duplicate.
       options:
         - label: I have checked for previous/existing GitHub issues
           required: true
@@ -27,15 +27,21 @@ body:
         - ""
         - "Feature Request"
         - "Bug"
+        - "Security Bug"
         - "I'm not sure"
     validations:
       required: true
-  - type: input
-    id: module-path
+  - type: dropdown
+    id: module-name-dropdown
     attributes:
-      label: Module path
-      description: Enter the exact monorepo path for the affected module.
-      placeholder: tf/res/network/publicipaddress
+      label: Module Name
+      description: |
+        Which existing AVM module is this issue related to?
+
+        > **NOTE**: Issues related to child modules and multi-scope modules must be submitted under the corresponding parent module.
+      options:
+        - ""
+        - "tf/ptn/example-repo"
     validations:
       required: true
   - type: input
@@ -45,6 +51,13 @@ body:
       description: Please provide which version(s) of the module does this issue apply to.
     validations:
       required: false
+  - type: textarea
+    id: question-feedback-text
+    attributes:
+      label: Description
+      description: Please describe the issue!
+    validations:
+      required: true
   - type: input
     id: correlation-id
     attributes:
@@ -52,17 +65,3 @@ body:
       description: Please provide a correlation id if available and appropriate.
     validations:
       required: false
-  - type: textarea
-    id: question-feedback-text
-    attributes:
-      label: Description
-      description: |
-        Please describe the issue!
-        > **NOTE**: All requested features must already be supported by the provider and Preview Services ([SFR1](https://azure.github.io/Azure-Verified-Modules/specs/shared/#id-sfr1---category-composition---preview-services)) are not supported.
-      placeholder: |
-        <!--
-        If this is a bug, please provide a minimum example to reproduce the bug.
-        If this is a feature request, please provide a detailed description of the feature.
-        -->
-    validations:
-      required: true
