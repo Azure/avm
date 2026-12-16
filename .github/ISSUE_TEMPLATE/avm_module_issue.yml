@@ -42,6 +42,7 @@ body:
       options:
         - ""
         - "tf/ptn/example-repo"
+        - "tf/utl/network-ip-addresses"
     validations:
       required: true
   - type: input
