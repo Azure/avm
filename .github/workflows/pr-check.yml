@@ -44,9 +44,9 @@ jobs:
     steps:
       - name: "Prepare module checks"
         id: initialize
-        uses: Azure/azure-verified-modules-tools/.github/actions/terraform-pr-check-initializer@2932e88ead067c85c7ca2ffb9ec7ba7804aa9288
+        uses: Azure/azure-verified-modules-tools/.github/actions/terraform-pr-check-initializer@8c19d87c05c4d69eb76c00029b0737b8a992a851
         with:
-          tools-ref: 2932e88ead067c85c7ca2ffb9ec7ba7804aa9288
+          tools-ref: 8c19d87c05c4d69eb76c00029b0737b8a992a851
           modulePaths: ${{ inputs.modulePaths || '' }}
           authoringSource: ${{ inputs.authoringSource || 'gallery' }}
           authoringRef: ${{ inputs.authoringRef || '' }}
@@ -62,9 +62,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.initialize.outputs.moduleMatrix) }}
-    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-monorepo-module.yml@2932e88ead067c85c7ca2ffb9ec7ba7804aa9288
+    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-monorepo-module.yml@8c19d87c05c4d69eb76c00029b0737b8a992a851
     with:
-      toolsRef: 2932e88ead067c85c7ca2ffb9ec7ba7804aa9288
+      toolsRef: 8c19d87c05c4d69eb76c00029b0737b8a992a851
       authoringArtifact: ${{ needs.initialize.outputs.authoringArtifact }}
       moduleId: ${{ matrix.moduleId }}
       modulePath: ${{ matrix.modulePath }}
@@ -84,9 +84,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.initialize.outputs.moduleMatrix) }}
-    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-monorepo-module.yml@2932e88ead067c85c7ca2ffb9ec7ba7804aa9288
+    uses: Azure/azure-verified-modules-tools/.github/workflows/terraform-monorepo-module.yml@8c19d87c05c4d69eb76c00029b0737b8a992a851
     with:
-      toolsRef: 2932e88ead067c85c7ca2ffb9ec7ba7804aa9288
+      toolsRef: 8c19d87c05c4d69eb76c00029b0737b8a992a851
       authoringArtifact: ${{ needs.initialize.outputs.authoringArtifact }}
       moduleId: ${{ matrix.moduleId }}
       modulePath: ${{ matrix.modulePath }}
@@ -103,7 +103,7 @@ jobs:
       pull-requests: write
     steps:
       - name: "Evaluate and report check status"
-        uses: Azure/azure-verified-modules-tools/.github/actions/report-check-status@2932e88ead067c85c7ca2ffb9ec7ba7804aa9288
+        uses: Azure/azure-verified-modules-tools/.github/actions/report-check-status@8c19d87c05c4d69eb76c00029b0737b8a992a851
         with:
           ecosystem: terraform
           results: ${{ toJSON(needs) }}
