@@ -6,6 +6,8 @@ AVM Resource Module for Public IP Prefix
 
 [Release notes](https://github.com/Azure/avm/releases?q=%22tf%2Fres%2Fnetwork%2Fpublic-ip-prefix%2F%22)
 
+This module deploys an Azure Public IP Prefix.
+
 <!-- markdownlint-disable MD033 -->
 ## Requirements
 
