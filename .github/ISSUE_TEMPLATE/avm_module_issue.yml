@@ -42,7 +42,12 @@ body:
       options:
         - ""
         - "tf/ptn/example-repo"
+        - "tf/res/compute/proximity-placement-group"
+        - "tf/res/insights/data-collection-endpoint"
+        - "tf/res/network/public-ip-prefix"
+        - "tf/utl/interfaces"
         - "tf/utl/network-ip-addresses"
+        - "tf/utl/sku-finder"
     validations:
       required: true
   - type: input
