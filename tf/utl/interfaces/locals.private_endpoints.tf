@@ -3,7 +3,7 @@ locals {
   custom_nic_computed_name = {
     for k, v in var.private_endpoints : k => v.name != null ? "nic-${try("${v.subresource_name}-", "")}-${v.name}" : "nic-${local.private_endpoint_computed_name[k]}"
   }
-  private_dns_zone_group_type = "Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2024-05-01"
+  private_dns_zone_group_type = "Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2026-03-01"
   private_dns_zone_groups = {
     for k, v in var.private_endpoints : k => {
       type = local.private_dns_zone_group_type
@@ -66,7 +66,7 @@ locals {
       }
     }
   }
-  private_endpoints_type = "Microsoft.Network/privateEndpoints@2024-05-01"
+  private_endpoints_type = "Microsoft.Network/privateEndpoints@2026-03-01"
   psc_computed_name = {
     for k, v in var.private_endpoints : k => v.name != null ? "pcon-${try("${v.subresource_name}-", "")}${v.name}" : "pcon-${local.private_endpoint_computed_name[k]}"
   }
