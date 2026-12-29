@@ -16,3 +16,5 @@ resource "azurerm_proximity_placement_group" "this" {
   tags                = var.tags
   zone                = var.zone
 }
+
+# Upgrade test CI trial. Not for merge.

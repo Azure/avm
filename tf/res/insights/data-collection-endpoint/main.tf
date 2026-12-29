@@ -37,3 +37,5 @@ resource "azapi_resource" "this" {
     }
   }
 }
+
+# Upgrade test CI trial. Not for merge.
